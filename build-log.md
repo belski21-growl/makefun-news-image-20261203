@@ -782,3 +782,219 @@ badge di ronde ini.
   panel 7 tetap sebagian tertutup THU. Badge/pill overlay di atas
   ilustrasi sesuai desain (m14, diterima r4). Border LINE halus
   (m15, diterima r5).
+
+## Fix round 6 (feedback user langsung 4 Des 14:11 WIB + 3 screenshot crop) - 4 Des 2026 ~14:20-14:45 WIB
+
+Perintah user: "Ya kasih celah krem antar tier. Ini masih keliatan
+nyambung." User SETUJU saran builder + Goldfish r6 (celah krem antar
+tier, BUKAN mengembalikan rule). Tiga screenshot crop user
+menunjukkan titik yang masih keliatan nyambung: (1) panel baris 1 ke
+baris 2, (2) panel ke ALSO ON, (3) hero ke panel. Celah 6px dari
+ronde 4 di batas panel baris 1-2 masih dirasa nyambung oleh user di
+tampilan full-size, jadi ronde ini menaikkan celah jadi 10px di
+batas hero-panel dan panel baris 1-2, dan menambahkan celah 12px di
+batas timeline-hero.
+
+### Perubahan
+- Tinggi ilustrasi dikecilkan untuk memberi ruang celah, teks
+  digeser naik mengikuti ilustrasi (bukan dipotong):
+  - Hero: ilustrasi 120px ke 110px (tinggi kartu 250 ke 240).
+    Teks hero naik 10px: kicker y+124, headline y+148, dek y+197,
+    sumber y+230, stat pill y+110-22.
+  - Panel: ilustrasi 52px ke 48px (tinggi kartu 140 ke 136).
+    Teks panel naik 4px: kicker y+60, headline y+76, dek y+112,
+    sumber y+136, stat pill y+48-18.
+  - 48px adalah batas bawah ilustrasi panel: bar climate tertinggi
+    (h=48, nilai 0,77) mencapai tepat y+0 di h=48; di h=44 bar itu
+    akan meluber 1px di atas ilustrasi. Tidak diturunkan lagi.
+- Posisi tier digeser ke bawah seperlunya:
+  - Y_HEROES 188 ke 194 (+6)
+  - Y_PANELS1 438 ke 444 (+6)
+  - Y_PANELS2 584 ke 590 (+6)
+  - Y_BOTTOM 724 ke 730 (+6)
+  - Y_DATECHECK 904 ke 910 (+6)
+  - Y_FOOTER 970 ke 976 (+6)
+- TIDAK diubah: urutan hero, 38 cerita, tag THU/WED, region bar,
+  strip angka, timeline, isi DATE CHECK, isi ALSO ON, striping ALSO
+  ON (r5), klausa konsekuensi hero (M3), bendera/fasad hero 1 (M4),
+  headline panel 8 "Nvidia Huang" (m12 diterima), leading dek
+  (13), posisi sumber (y+140 relatif ke kartu, kini y+136 karena
+  kartu lebih pendek tapi jarak dek ke sumber tetap). Peta tetap
+  HILANG (tidak dikembalikan). Rule gold 184 dan biru 434 tetap
+  HILANG (tidak dikembalikan). Rule biru y=726 (kini y=732)
+  tetap sebagai satu-satunya garis panjang tengah-bawah.
+- Posisi angka di draw_hero/draw_panel kini relatif ke tinggi
+  ilustrasi (ih) dan tinggi kartu (hh), bukan angka absolut, supaya
+  perubahan tinggi tidak merusak layout: badge/pill/tag tetap di
+  atas ilustrasi, kicker/headline/dek/sumber di bawah ilustrasi
+  dengan jarak yang sama seperti sebelumnya.
+
+### Lebar celah krem antar tier (diukur dari piksel, bukan klaim)
+- (a) Timeline ke hero: 12px krem. Tinta timeline berakhir y=181,
+  krem y=182-193, ilustrasi hero mulai y=194. Terukur di kolom
+  x=300 dan x=700.
+- (b) Hero ke panel: 10px krem. Kartu putih hero berakhir y=433,
+  krem y=434-443, ilustrasi panel mulai y=444. Terukur di kolom
+  x=100 (putih 430-433, krem 434-443, ilustrasi 444+).
+- (c) Panel baris 1 ke baris 2: 10px krem. Kartu putih baris 1
+  berakhir y=579, krem y=580-589, ilustrasi baris 2 mulai y=590.
+  Terukur di kolom x=100 dan x=300 (baris 1 tinta berakhir 579,
+  krem 580-589, ilustrasi 590).
+- (d) Panel ke ALSO ON: 6px krem + rule biru 3px. Kartu putih
+  panel berakhir y=725, krem y=726-731, rule TIER_BLUE y=732-734,
+  krem y=735+, header ALSO ON di y=740. Terukur di kolom x=100.
+- Empat celah ini JELAS KELIHATAN di tampilan full-size 1024px
+  (crop-zoom tiap batas menunjukkan band krem nyata, bukan cuma
+  1-2px yang hanya terukur). Bandingkan dengan screenshot user:
+  titik yang user tunjuk (hero-panel 0px, panel baris 1-2 6px,
+  panel-ALSO ON) kini semuanya terpisah jelas oleh krem.
+
+### Verifikasi piksel (diukur, bukan klaim)
+- Dark fraction lum<60: 19,33% (dari 19,96% r5), di bawah 21%.
+  lum<80: 22,44%. Celah krem sedikit menurunkan dark fraction
+  (lebih banyak krem, tidak ada tambahan gelap).
+- Footer: tinta terakhir (region bar) di y=1019, tepi bawah 1024,
+  slack 4px, tidak ada yang terpotong. DATE CHECK tinta terakhir
+  di y=973, footer mulai y=976, celah 2px (sebelumnya 3px, 1px
+  lebih rapat tapi tetap ada celah, tidak menyentuh).
+- Panel 5 bar climate: piksel non-putih tertinggi di y=444
+  (tepat di tepi atas ilustrasi panel, bukan di atasnya). Bar
+  merah tertinggi di y=444. Tidak meluber ke celah krem di atasnya.
+- B1 tetap tertutup: panel 4 kolom x=100, tinta dek berakhir
+  y=564, putih y=565-579, krem mulai y=580. Tidak ada glyph dek
+  yang bersentuhan dengan baris sumber.
+- Rule: y=184-186 CREAM (gold tetap hilang), y=434-436 KREM
+  (biru 434 tetap hilang, kini celah krem hero-panel), y=732-734
+  TIER_BLUE (rule tengah-bawah ADA, satu-satunya garis panjang).
+- Striping ALSO ON utuh (baris ganjil STRIPE, genap CREAM).
+
+### Verifikasi visual (dilihat sendiri)
+- Full-size 1024x1024: empat celah krem kelihatan jelas di
+  full-size. Masthead, numbers strip, timeline, 3 hero, 10 panel,
+  ALSO ON, DATE CHECK, footer utuh. Struktur lengkap.
+- Crop-zoom 4 batas antar tier (timeline-hero, hero-panel, panel
+  baris 1-2, panel-ALSO ON): tiap crop menunjukkan band krem nyata
+  yang memisah tier. Batas hero-panel (yang paling dikeluhkan user
+  di screenshot 3) kini 10px krem, tidak lagi putih ketemu
+  ilustrasi langsung.
+- Crop 2x hero 1: bendera Ukraina biru-kuning di atap mall, fasad
+  retak hitam, 2 kolom asap, badge "4 KILLED" utuh, dek 2 baris
+  dengan klausa konsekuensi terbaca, sumber "BBC - REUTERS" +
+  "CONFIRMED" bersih. Ilustrasi 110px tetap terbaca penuh.
+- Crop 3x panel 5: bar chart naik (kuning ke merah) utuh, bar
+  merah tertinggi sampai tepat di tepi atas ilustrasi (tidak
+  meluber), termometer kelihatan, pill "+2.05C" utuh, headline
+  "November first month past 2C" lengkap, dek "El Nino
+  strongest." lengkap, sumber "COPERNICUS - WMO" + "REPORTED"
+  bersih.
+- Crop full-size vs screenshot user: titik yang user tunjuk di
+  ketiga screenshot kini terpisah jelas oleh celah krem. Tidak ada
+  lagi batas 0px antar tier.
+
+### Uji deterministik
+- 2 run di venv tanpa PIL (python3 -P -s, MAKEFUN_OUTPUT_DIR ke dir
+  kosong): exit 0, byte-identical.
+- sha256 baru: 1cdc4170e64b8c7adc0c0167d1525dd4c696215619e82e2d2430480a6ee71363
+- Ukuran: 195.337 byte (dari 195.718, celah krem + kartu lebih
+  pendek), 1024x1024, PNG valid (signature PNG benar, decode penuh
+  1.048.576 piksel, dimensi 1024x1024), di bawah 1 MiB.
+- main.py tetap stdlib-only (os/struct/sys/zlib), 0 em/en dash di
+  semua file.
+- Preview baru: ~/workspace/makefun/tmp-workspace/
+  news-image-20261203-entry-r6.png (sha sama dengan di atas).
+
+### Catatan yang masih terbuka (bukan blocker)
+- Footer slack 4px (tinta terakhir 1019, tepi 1024) lebih rapat
+  dari r5 (slack ~10px) karena semua tier geser +6 ke bawah.
+  Tidak ada yang terpotong, tapi kalau ada ronde 7 yang geser ke
+  bawah lagi, footer harus diperiksa dulu.
+- DATE CHECK ke footer celah 2px (dari 3px r5). Tetap ada celah,
+  tidak menyentuh.
+- Fasad retak hero 1 tetap hitam pekat (diterima r3). "UK Rassvet
+  sanctions Wed" di DATE CHECK tetap terbelah baris 3-4. Koin emas
+  panel 7 tetap sebagian tertutup THU. Badge/pill overlay di atas
+  ilustrasi sesuai desain (m14, diterima r4). Border LINE halus
+  (m15, diterima r5).
+
+## Fix round 7 (feedback user langsung 4 Des 14:21 WIB) - 4 Des 2026 ~14:45-14:55 WIB
+
+Perintah user: "Mesti tebalin dikit garis kotaknya." Garis border
+kotak di sekitar kartu hero + panel terlalu tipis (1px LINE dari
+ronde 4). Ronde ini menaikkan border dari 1px ke 2px saja.
+
+### Perubahan
+- draw_hero + draw_panel: border kiri/kanan dari
+  `fill_rect(x - 1, y, 1, h, LINE)` dan
+  `fill_rect(x + w, y, 1, h, LINE)` menjadi
+  `fill_rect(x - 2, y, 2, h, LINE)` dan
+  `fill_rect(x + w, y, 2, h, LINE)`.
+- Warna LINE tetap (214, 206, 188). Ketebalan 2px saja, sesuai
+  "dikit"; tidak naik ke 3px.
+- Tepi dalam border tetap di x-1 / x+w (sama seperti sebelumnya),
+  jadi piksel tambahan 1px masuk ke gutter 12px, bukan ke teks
+  atau ilustrasi. Celah krem horizontal antar kartu menyempit dari
+  12px ke 10px (8px krem murni di antara dua border yang
+  bersebelahan), tetap kelihatan jelas.
+- TIDAK diubah: urutan hero, 38 cerita, tag THU/WED, region bar,
+  strip angka, timeline, DATE CHECK, ALSO ON striping, rule biru
+  y=732, klausa konsekuensi hero (M3), bendera/fasad hero 1 (M4),
+  leading dek (13), posisi sumber (y+140 relatif, kini y+136 /
+  y+230 karena kartu lebih pendek tapi jarak sama). Peta tetap
+  HILANG. Rule gold 184 dan biru 434 tetap HILANG.
+
+### Verifikasi piksel (diukur, bukan klaim)
+- Border 2px: hero 1 kiri kolom 14-15 LINE, kolom 13 CREAM,
+  kolom 16 isi kartu (bukan LINE); kanan kolom 338-339 LINE,
+  kolom 336-337 isi kartu, kolom 340 CREAM. Panel 1 kiri kolom
+  14-15 LINE, kanan kolom 204-205 LINE. Terukur di y=250, 300,
+  400 (hero) dan y=500, 550 (panel). Tepat 2px, tepi dalam tidak
+  berubah, tidak ada overlap teks/ilustrasi.
+- Gutter horizontal antar kartu: y=300, kolom 338-339 border
+  hero 1, kolom 340-347 CREAM (8px), kolom 348-349 border hero 2.
+  Tidak tertutup border.
+- Celah krem antar tier (ronde 6) UTUH: timeline-hero krem
+  y=182-193 (12px, hero mulai 194); hero-panel krem y=434-443
+  (10px, panel mulai 444); panel baris 1-2 krem y=580-589 (10px,
+  baris 2 mulai 590); panel-ALSO ON krem y=726-731 (6px) + rule
+  TIER_BLUE y=732-734.
+- Dark fraction lum<60: 19,31% (sama persis dengan r6, 19,31%
+  terukur ulang), di bawah 21%. Border 2px tidak menambah piksel
+  gelap (LINE lum ~205, jauh di atas 60).
+
+### Verifikasi visual (dilihat sendiri)
+- Full-size 1024x1024: tiap kartu hero + panel kini punya tepi
+  yang lebih tegas, terbaca sebagai kotak sendiri, tapi tidak
+  berat. Celah krem antar tier tetap jelas, ALSO ON striping,
+  DATE CHECK, footer, masthead utuh.
+- Crop 2x sambungan hero-panel (0,400,1024,480): border sisi
+  kartu kelihatan sebagai garis tipis di tiap tepi, sumber hero
+  bersih, celah krem 10px di bawah kartu hero tetap jelas.
+- Crop 3x hero 1 (0,194,360,330): border kiri/kanan 2px kelihatan
+  di gutter krem, bendera + fasad retak + 2 asap + badge
+  "4 KILLED" utuh, tidak ada border yang menyentuh ilustrasi.
+- Penilaian jujur: 2px kelihatan lebih tegas dari 1px di
+  full-size, tapi tetap garis ringan karena warna LINE pucat
+  (214,206,188). Kalau user mau kotak yang jauh lebih kentara,
+  jalannya adalah warna border lebih gelap atau 3px, bukan
+  sekadar menebalkan lagi; itu keputusan baru, tidak dilakukan
+  di ronde ini.
+
+### Uji deterministik
+- 2 run di venv tanpa PIL (python3 -P -s, MAKEFUN_OUTPUT_DIR ke dir
+  kosong): exit 0, byte-identical.
+- sha256 baru: fc315a2ecea3dc6377423708cfa833aa066777b5fe853c55b4b22c749aa9c824
+- Ukuran: 195.365 byte (dari 195.337, border 2px +28 byte),
+  1024x1024, PNG valid (signature PNG benar, decode penuh
+  1.048.576 piksel, dimensi 1024x1024), di bawah 1 MiB.
+- main.py tetap stdlib-only (os/struct/sys/zlib), 0 em/en dash di
+  semua file.
+- Preview baru: ~/workspace/makefun/tmp-workspace/
+  news-image-20261203-entry-r7.png (sha sama dengan di atas).
+
+### Catatan yang masih terbuka (bukan blocker)
+- Footer slack 4px dan DATE CHECK ke footer celah 2px (dari r6,
+  tidak berubah di ronde ini). Tidak ada yang terpotong.
+- Fasad retak hero 1 tetap hitam pekat (diterima r3). "UK Rassvet
+  sanctions Wed" di DATE CHECK tetap terbelah baris 3-4. Koin emas
+  panel 7 tetap sebagian tertutup THU. Badge/pill overlay di atas
+  ilustrasi sesuai desain (m14, diterima r4).
