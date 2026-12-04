@@ -738,7 +738,7 @@ def draw_map(cv, font, x, y, w, h):
 HEROES = [
     (1, "EUROPE - WAR",
      "Kyiv hit again: 4 killed at Obolon mall",
-     "Third straight daytime strike; Wed toll 24 dead, 90+ hurt; "
+     "Third straight daytime strike; Wed toll 24 nationwide, 90+ hurt; "
      "embassy and Opera hit.",
      "BBC - REUTERS", "CONFIRMED", "THU", scene_kyiv),
     (2, "EAST ASIA - DIPLOMACY",
@@ -793,7 +793,7 @@ PANELS = [
      "GEOSCIENCE AU", "CONFIRMED", "THU", scene_mackay, "M5.3"),
     (13, "LATIN AMERICA - SECURITY",
      "Troops retake Haiti's Carrefour",
-     "Sea assault launched Wed, announced Thu; 40 arrested.",
+     "Sea assault Wed, announced Thu; 40 arrested near airport.",
      "REUTERS - AP", "REPORTED", "THU", scene_haiti, "TROOPS IN"),
 ]
 
@@ -992,8 +992,8 @@ def draw_panel(cv, font, x, y, w, h, panel):
     yy = y + 116
     for ln in dlines[:2]:
         font.draw(cv, x, yy, ln, F_SERIF, 12, BODY)
-        yy += 14
-    draw_source_row(cv, font, x, y + 138, w, source, badge)
+        yy += 13
+    draw_source_row(cv, font, x, y + 140, w, source, badge)
 
 
 def draw_masthead(cv, font):
