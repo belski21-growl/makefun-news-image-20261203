@@ -41,6 +41,13 @@ PAPER = (252, 249, 240)      # card background
 NAVY = (26, 43, 74)          # masthead + numbers strip
 NAVY_DARK = (17, 29, 52)     # masthead deep edge
 NAVY_SOFT = (38, 58, 92)     # panel header on navy
+TIER_BLUE = (64, 110, 168)   # middle-tier accent (user addition A).
+                             # A clear blue, distinct from the top tier's
+                             # red, but light enough (luminance ~104) not
+                             # to count as dark, so the tier highlight does
+                             # not push the dark fraction back up (m6).
+CLIMATE_BG = (66, 96, 138)   # panel 5 background, lighter than NAVY
+                             # so the page dark fraction drops under 21%
 GOLD = (201, 162, 39)        # masthead kicker
 GOLD_SOFT = (226, 196, 110)  # light gold on navy
 RED = (178, 34, 34)          # accent, badges, rules
@@ -356,6 +363,28 @@ def scene_kyiv(cv, font, x, y, w, h):
                                       (0.70, 0.10, 7))):
         cv.fill_circle(x + int(w * sx), y + int(h * sy), sr,
                        (150, 148, 142) if i % 2 else (128, 126, 120))
+    # Ukrainian flag on a pole above the mall roof (left side)
+    fx = mx + 8
+    cv.fill_rect(fx, my - 16, 3, 16, (90, 70, 50))
+    cv.fill_rect(fx + 3, my - 16, 24, 7, (0, 87, 184))
+    cv.fill_rect(fx + 3, my - 9, 24, 7, (255, 215, 0))
+    # cracked facade: jagged breach mid-mall + rubble at its base
+    cx1 = mx + int(mw * 0.40)
+    cx2 = mx + int(mw * 0.56)
+    cv.fill_poly([(cx1, my + 4), (cx1 + 9, my + 12), (cx1 + 4, my + 20),
+                  (cx1 + 12, my + 28), (cx2, my + 30), (cx2, my + 4)],
+                 (48, 44, 40))
+    for (rx, ry, rw, rh, col) in (
+            (cx1 - 4, my + mh - 10, 12, 8, (60, 56, 50)),
+            (cx1 + 10, my + mh - 12, 14, 10, (80, 74, 66)),
+            (cx1 + 26, my + mh - 9, 10, 7, (48, 44, 40))):
+        cv.fill_poly([(rx, ry + rh), (rx + rw // 2, ry),
+                      (rx + rw, ry + rh)], col)
+    # second smoke column rising from the breach
+    for i, (sx, sy, sr) in enumerate(((0.47, 0.24, 8), (0.50, 0.16, 10),
+                                      (0.45, 0.10, 7))):
+        cv.fill_circle(x + int(w * sx), y + int(h * sy), sr,
+                       (150, 148, 142) if i % 2 else (128, 126, 120))
     cv.fill_rect(x, y + int(h * 0.86), w, h - int(h * 0.86), (52, 52, 48))
 
 
@@ -449,8 +478,8 @@ def scene_india(cv, font, x, y, w, h):
 
 
 def scene_climate(cv, font, x, y, w, h):
-    """Panel 5: warming bars + thermometer on navy."""
-    cv.fill_rect(x, y, w, h, NAVY)
+    """Panel 5: warming bars + thermometer on steel blue."""
+    cv.fill_rect(x, y, w, h, CLIMATE_BG)
     # ascending bars, yellow to red
     cols = [(232, 196, 90), (238, 178, 70), (240, 158, 52), (236, 136, 44),
             (228, 112, 40), (214, 88, 36), (196, 64, 32), (178, 34, 34)]
@@ -485,20 +514,21 @@ def scene_mauritania(cv, font, x, y, w, h):
     cv.fill_rect(hx + int(w * 0.20), hy - 22, 3, 22, (90, 62, 38))
     cv.fill_rect(hx + int(w * 0.08), hy - 12, int(w * 0.30), 8,
                  (214, 200, 160))
-    # red rescue boat
-    rx = x + int(w * 0.72)
-    cv.fill_poly([(rx, sy + 22), (rx + int(w * 0.20), sy + 22),
-                  (rx + int(w * 0.16), sy + 32), (rx + 4, sy + 32)], RED)
-    cv.fill_rect(rx + 4, sy + 14, 10, 8, WHITE)
+    # (round 3) the red rescue boat is REMOVED: it overlapped the
+    # bottom-right stat pill and its hull ran 1px past the bottom of
+    # the illustration box, touching the pill and the kicker gap.
 
 
 def scene_bitcoin(cv, font, x, y, w, h):
-    """Panel 7: Bitcoin slides to a 2-year low."""
-    cv.fill_rect(x, y, w, h, (38, 38, 44))
+    """Panel 7: Bitcoin slides to a 2-year low. The background is a
+    dark gray, but light enough (lum ~65) that the page dark fraction
+    stays under 21% (m6, same reason as panel 5). The grid is a step
+    lighter than the background so it stays visible on it."""
+    cv.fill_rect(x, y, w, h, (64, 64, 72))
     # faint grid
     for i in range(1, 4):
         cv.line(x + 6, y + i * h // 4, x + w - 6, y + i * h // 4,
-                (70, 70, 78), 1)
+                (100, 100, 112), 1)
     # falling line
     pts = [(0.06, 0.22), (0.22, 0.30), (0.34, 0.28), (0.48, 0.52),
            (0.62, 0.48), (0.76, 0.68), (0.92, 0.82)]
@@ -618,11 +648,12 @@ def scene_mackay(cv, font, x, y, w, h):
                   (hx + hw + 4, hy)], (178, 90, 60))
     cv.fill_rect(hx + hw // 2 - 4, hy + int(h * 0.16), 8, int(h * 0.20),
                  (90, 62, 38))
-    # zigzag crack
+    # zigzag crack (round 3: shortened so the tip stays inside the
+    # illustration box, clear of the kicker below it)
     cx = hx + hw // 2 + 8
     cv.line(cx, hy + 2, cx + 6, hy + 12, (60, 50, 44), 2)
     cv.line(cx + 6, hy + 12, cx - 2, hy + 22, (60, 50, 44), 2)
-    cv.line(cx - 2, hy + 22, cx + 6, hy + 32, (60, 50, 44), 2)
+    cv.line(cx - 2, hy + 22, cx + 6, hy + 26, (60, 50, 44), 2)
     # seismograph strip
     sx, sy = x + int(w * 0.60), y + int(h * 0.30)
     cv.fill_rect(sx, sy, int(w * 0.36), int(h * 0.34), (250, 248, 240))
@@ -698,10 +729,13 @@ CONTINENTS = [
 ]
 
 # story number -> (map x, map y) in the 300x150 box
+# Positions spread so no two r=8 pins touch (min center distance ~20).
+# Pin 8 moved off pin 7 (M5); pins 2/9, 1/11 and 3/4 also separated
+# (they overlapped in the first render, found on the map crop-zoom).
 PINS = {
-    1: (175, 40), 2: (247, 50), 3: (220, 62), 4: (210, 66), 5: (140, 105),
-    6: (137, 72), 7: (74, 44), 8: (90, 54), 9: (256, 53), 10: (192, 66),
-    11: (174, 56), 12: (274, 111), 13: (90, 72),
+    1: (175, 40), 2: (238, 44), 3: (226, 60), 4: (212, 74), 5: (140, 105),
+    6: (137, 72), 7: (74, 44), 8: (98, 50), 9: (258, 52), 10: (192, 66),
+    11: (166, 62), 12: (274, 111), 13: (90, 72),
 }
 
 
@@ -720,9 +754,12 @@ def draw_map(cv, font, x, y, w, h):
         px, py = PINS[num]
         cx = x + int(px * sx)
         cy = y + int(py * sy)
-        cv.fill_circle(cx, cy, 8, RED)
+        # pin color encodes the tier: RED = top heroes 1-3, TIER_BLUE =
+        # middle panels 4-13 (user addition A, tier highlight)
+        pcol = RED if num <= 3 else TIER_BLUE
+        cv.fill_circle(cx, cy, 8, pcol)
         cv.fill_circle(cx, cy, 6, (255, 255, 255))
-        cv.fill_circle(cx, cy, 6, RED)
+        cv.fill_circle(cx, cy, 6, pcol)
         label = str(num)
         tw = font.width(label, F_SANS_BOLD, 10)
         font.draw(cv, cx - tw // 2, cy + 3, label, F_SANS_BOLD, 10, WHITE)
@@ -738,18 +775,18 @@ def draw_map(cv, font, x, y, w, h):
 HEROES = [
     (1, "EUROPE - WAR",
      "Kyiv hit again: 4 killed at Obolon mall",
-     "Third straight daytime strike; Wed toll 24 nationwide, 90+ hurt; "
-     "embassy and Opera hit.",
+     "Third straight daytime strike; Wed toll 24 nationwide; Kyiv "
+     "daytime now a front line.",
      "BBC - REUTERS", "CONFIRMED", "THU", scene_kyiv),
     (2, "EAST ASIA - DIPLOMACY",
      "Kim ends Beijing visit, heads home",
      "First state visit in 44 years ends Thu; Tianjin tour, tea with "
-     "Xi; train left Wed.",
+     "Xi; ties with Beijing deepen.",
      "YONHAP - KCNA", "CONFIRMED", "THU", scene_kim),
     (3, "SOUTH ASIA - DISASTER",
      "Nepal declares 3,915 missing dead",
-     "Three months after the 26 Aug floods; 623 foreigners, 19 "
-     "nations; toll 5,366.",
+     "26 Aug floods; toll 5,366, 623 foreigners, 19 nations; families "
+     "can claim death certificates.",
      "NDRRMA - AFP", "OFFICIAL", "THU", scene_nepal),
 ]
 
@@ -761,7 +798,7 @@ PANELS = [
      "REUTERS - ANI", "CONFIRMED", "THU", scene_india, "177-65"),
     (5, "WORLD - CLIMATE",
      "November first month past 2C",
-     "Copernicus 2.05C, data out Wed; WMO: El Nino strongest.",
+     "Copernicus 2.05C, data out Wed; El Nino strongest.",
      "COPERNICUS - WMO", "REPORTED", "THU", scene_climate, "+2.05C"),
     (6, "AFRICA - MIGRATION",
      "Up to 224 feared dead off Mauritania",
@@ -772,7 +809,7 @@ PANELS = [
      "Down 12% to a 2-year low; quantum warning hits tech.",
      "WSJ - COINDESK", "CONFIRMED", "THU", scene_bitcoin, "-12%"),
     (8, "NORTH AMERICA - TECH",
-     "Nvidia's Huang faces Senate on chips",
+     "Nvidia Huang faces Senate on chips",
      "Banking panel grills CEO 3+ hours on smuggled chips.",
      "REUTERS - SENATE", "CONFIRMED", "THU", scene_huang, "3+ HRS"),
     (9, "EAST ASIA - COURTS",
@@ -784,7 +821,7 @@ PANELS = [
      "Missile intercepted; debris hits Olaya block; 4 hurt.",
      "REUTERS - SPA", "CONFIRMED", "THU", scene_riyadh, "4 HURT"),
     (11, "MIDDLE EAST - AID",
-     "Storm floods 20,000 tents in Gaza",
+     "Gaza storm floods 20,000 tents",
      "Boy, 5, drowned Wed; 67 shelter sites hit; ward flooded.",
      "AP - GAZA GOVT", "REPORTED", "THU", scene_gaza, "20,000+"),
     (12, "OCEANIA - QUAKE",
@@ -821,7 +858,7 @@ ALSO = [
      "REUTERS", "THU"),
     (24, "EUROPE", "Russia launches 3rd Rassvet batch",
      "MOSCOW TIMES", "THU"),
-    (25, "NORTH AMERICA", "Trump: US must cut rates, spoke to Warsh",
+    (25, "NORTH AMERICA", "Trump: cut rates, spoke to Warsh",
      "REUTERS", "THU"),
     (26, "NORTH AMERICA", "Trump signs $1.5T energy bill",
      "AP", "THU"),
@@ -912,7 +949,7 @@ Y_HEROES = 188
 Y_PANELS1 = 438
 Y_PANELS2 = 578
 Y_BOTTOM = 718
-Y_DATECHECK = 902
+Y_DATECHECK = 898
 Y_FOOTER = 964
 
 HERO_STATS = ["4 KILLED", "44 YEARS", "3,915 DEAD"]
@@ -929,8 +966,10 @@ def pill(cv, font, x, y, text, bg, fg, size=10):
     return w
 
 
-def num_badge(cv, font, cx, cy, num, r=13):
-    cv.fill_circle(cx, cy, r, RED)
+def num_badge(cv, font, cx, cy, num, r=13, color=RED):
+    """Numbered story badge. Color encodes the tier: RED = top heroes,
+    TIER_BLUE = middle panels (user addition A, tier highlight)."""
+    cv.fill_circle(cx, cy, r, color)
     label = str(num)
     tw = font.width(label, F_SANS_BOLD, 11)
     font.draw(cv, cx - tw // 2, cy + 4, label, F_SANS_BOLD, 11, WHITE)
@@ -962,7 +1001,7 @@ def draw_hero(cv, font, x, y, w, h, hero, stat):
     # kicker + headline + dek + source
     font.draw(cv, x, y + 134, kicker, F_SANS_BOLD, 10, RED)
     lines = font.wrap(headline, F_SERIF_BOLD, 26, w)
-    yy = y + 160
+    yy = y + 158
     for ln in lines[:2]:
         font.draw(cv, x, yy, ln, F_SERIF_BOLD, 26, INK)
         yy += 31
@@ -977,14 +1016,14 @@ def draw_hero(cv, font, x, y, w, h, hero, stat):
 def draw_panel(cv, font, x, y, w, h, panel):
     num, kicker, headline, dek, source, badge, tag, scene, stat = panel
     scene(cv, font, x, y, w, 52)
-    num_badge(cv, font, x + 12, y + 12, num, r=10)
+    num_badge(cv, font, x + 12, y + 12, num, r=10, color=TIER_BLUE)
     tw = font.width(tag, F_SANS_BOLD, 10) + 12
     tag_pill(cv, font, x + w - tw - 6, y + 6, tag)
     sw = font.width(stat, F_SANS_BOLD, 10) + 10
-    pill(cv, font, x + w - sw - 6, y + 52 - 18, stat, RED, WHITE, 10)
-    font.draw(cv, x, y + 64, kicker, F_SANS_BOLD, 9, RED)
+    pill(cv, font, x + w - sw - 6, y + 52 - 18, stat, TIER_BLUE, WHITE, 10)
+    font.draw(cv, x, y + 64, kicker, F_SANS_BOLD, 9, TIER_BLUE)
     lines = font.wrap(headline, F_SERIF_BOLD, 17, w)
-    yy = y + 82
+    yy = y + 80
     for ln in lines[:2]:
         font.draw(cv, x, yy, ln, F_SERIF_BOLD, 17, INK)
         yy += 20
@@ -1001,7 +1040,7 @@ def draw_masthead(cv, font):
     cv.fill_rect(0, Y_MASTHEAD, W, 3, NAVY_DARK)
     font.draw_center(cv, W // 2, 20, "THE WORLD IN ONE DAY",
                      F_SANS_BOLD, 15, GOLD)
-    font.draw_center(cv, W // 2, 70, "Thursday 3 December 2026",
+    font.draw_center(cv, W // 2, 64, "Thursday 3 December 2026",
                      F_SERIF_BOLD, 52, CREAM)
     font.draw_center(cv, W // 2, 88,
                      "38 STORIES - 10 REGIONS - EVERY STORY SOURCED - "
@@ -1054,44 +1093,41 @@ def draw_timeline(cv, font):
 
 
 def draw_bottom(cv, font):
-    # map, left
-    map_x = MARGIN
-    map_w = 280
-    font.draw(cv, map_x, Y_BOTTOM + 14, "WHERE IT HAPPENED",
-              F_SANS_BOLD, 11, RED)
-    draw_map(cv, font, map_x, Y_BOTTOM + 20, map_w, 132)
-    font.draw(cv, map_x, Y_BOTTOM + 166,
-              "Pins 1-13 = story numbers. 5 is global (climate).",
-              F_SERIF, 10, MUTED)
-    font.draw(cv, map_x, Y_BOTTOM + 179,
-              "Clipper passes Earth 20:14 UTC.",
-              F_SERIF, 10, MUTED)
-    # ALSO ON, right
-    ax = map_x + map_w + 12
-    aw = W - MARGIN - ax
-    font.draw(cv, ax, Y_BOTTOM + 14, "ALSO ON THURSDAY 3 DECEMBER",
+    # (round 3) the world map is REMOVED on the user's order: it was
+    # less important than the text and only made the bottom cramped.
+    # ALSO ON now spans the full width, so its columns are wider and
+    # its headlines need far less shortening.
+    ax = MARGIN
+    aw = CONTENT_W
+    font.draw(cv, ax, Y_BOTTOM + 16, "ALSO ON THURSDAY 3 DECEMBER",
               F_SANS_BOLD, 12, RED)
-    font.draw(cv, ax + aw - 48, Y_BOTTOM + 14, "25 MORE",
+    font.draw(cv, ax + aw - 48, Y_BOTTOM + 16, "25 MORE",
               F_SANS_BOLD, 11, MUTED)
     col_w = (aw - 12) // 2
     for i, (num, region, headline, source, tag) in enumerate(ALSO):
-        col = i // 13
+        c = i // 13
         row = i % 13
-        x = ax + col * (col_w + 12)
+        col_x = ax + c * (col_w + 12)
+        col_right = col_x + col_w
         yy = Y_BOTTOM + 20 + row * 12 + 11
-        x = font.draw(cv, x, yy, "#%d" % num, F_SANS_BOLD, 10, RED)
+        # source + tag right-aligned at fixed column positions, so every
+        # row lines up (user addition B: the old flow put them right
+        # after each headline, which made the columns ragged).
+        tag_w = font.width(tag, F_SANS_BOLD, 10)
+        tag_x = col_right - tag_w
+        src_w = font.width(source, F_SANS_BOLD, 9)
+        src_x = tag_x - 4 - src_w
+        x = font.draw(cv, col_x, yy, "#%d" % num, F_SANS_BOLD, 10, RED)
         x += 4
-        # headline, shortened to fit the column
-        rest = col_w - (x - (ax + col * (col_w + 12))) - 62
+        # headline, shortened to fit the space before the source column
+        max_head = src_x - 4 - x
         head = headline
-        while font.width(head, F_SERIF, 11) > rest and " " in head:
+        while font.width(head, F_SERIF, 11) > max_head and " " in head:
             head = head.rsplit(" ", 1)[0]
-        x = font.draw(cv, x, yy, head, F_SERIF, 11, INK)
-        x += 4
-        x = font.draw(cv, x, yy, source, F_SANS_BOLD, 9, MUTED)
-        x += 4
-        col = GREEN if tag == "THU" else AMBER
-        font.draw(cv, x, yy, tag, F_SANS_BOLD, 10, col)
+        font.draw(cv, x, yy, head, F_SERIF, 11, INK)
+        font.draw(cv, src_x, yy, source, F_SANS_BOLD, 9, MUTED)
+        tcol = GREEN if tag == "THU" else AMBER
+        font.draw(cv, tag_x, yy, tag, F_SANS_BOLD, 10, tcol)
 
 
 def draw_datecheck(cv, font):
@@ -1099,8 +1135,18 @@ def draw_datecheck(cv, font):
     font.draw(cv, MARGIN, Y_DATECHECK + 12, label, F_SANS_BOLD, 11, RED)
     rest = DATECHECK[len("NOT 3 DECEMBER, LEFT OUT: "):]
     lines = font.wrap(rest, F_SERIF, 11, CONTENT_W)
+    # tidy the breaks (user addition B): a break after a " - " separator
+    # can leave a line starting with "- " or ending with " -"; strip
+    # those dangling dashes so every line starts and ends on an item.
+    clean = []
+    for i, ln in enumerate(lines):
+        if i and ln.startswith("- "):
+            ln = ln[2:]
+        if ln.endswith(" -"):
+            ln = ln[:-2]
+        clean.append(ln)
     yy = Y_DATECHECK + 26
-    for ln in lines[:4]:
+    for ln in clean[:4]:
         font.draw(cv, MARGIN, yy, ln, F_SERIF, 11, BODY)
         yy += 12
 
@@ -1133,12 +1179,18 @@ def build():
     draw_subhead(cv, font)
     draw_numbers(cv, font)
     draw_timeline(cv, font)
+    # tier rules (user addition A): GOLD marks the TOP tier (heroes),
+    # TIER_BLUE marks the MIDDLE tier (panels); the BOTTOM tier (ALSO
+    # ON + DATE CHECK, map removed round 3) gets its own TIER_BLUE
+    # rule at the panel boundary, so all three tiers read apart.
+    cv.fill_rect(MARGIN, 184, CONTENT_W, 3, GOLD)
     # heroes: three columns
     gutter = 12
     hw = (CONTENT_W - 2 * gutter) // 3
     for i, hero in enumerate(HEROES):
         x = MARGIN + i * (hw + gutter)
         draw_hero(cv, font, x, Y_HEROES, hw, 250, hero, HERO_STATS[i])
+    cv.fill_rect(MARGIN, 434, CONTENT_W, 3, TIER_BLUE)
     # panels: two rows of five
     pw = (CONTENT_W - 4 * gutter) // 5
     for i, panel in enumerate(PANELS):
@@ -1147,6 +1199,10 @@ def build():
         x = MARGIN + col * (pw + gutter)
         y = Y_PANELS1 if row == 0 else Y_PANELS2
         draw_panel(cv, font, x, y, pw, 140, panel)
+    # (round 3) middle-bottom boundary: TIER_BLUE rule just below the
+    # panels, framing the middle tier the way the 434 rule frames its
+    # top. At Y_BOTTOM+2 so the panel source rows keep a 2px gap.
+    cv.fill_rect(MARGIN, Y_BOTTOM + 2, CONTENT_W, 3, TIER_BLUE)
     draw_bottom(cv, font)
     draw_datecheck(cv, font)
     draw_footer(cv, font)
