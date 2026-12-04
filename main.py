@@ -56,6 +56,13 @@ INK = (28, 28, 26)           # headline ink
 BODY = (58, 58, 54)          # dek ink
 MUTED = (110, 108, 100)      # source / caption ink
 LINE = (214, 206, 188)       # hairline on cream
+STRIPE = (236, 229, 208)     # ALSO ON alternating row band (round 5).
+                             # Slightly darker than CREAM (luminance ~229
+                             # vs ~242), so each text-only item reads apart
+                             # from its neighbours the way the winner's
+                             # ALSO ON does. Light enough not to count as
+                             # dark, so it does not push the dark fraction
+                             # up (m6).
 WHITE = (255, 255, 255)
 GREEN = (31, 122, 74)        # CONFIRMED / OFFICIAL badge
 BLUE = (36, 84, 158)         # REPORTED badge
@@ -947,10 +954,16 @@ Y_NUMBERS = 114
 Y_TIMELINE = 166
 Y_HEROES = 188
 Y_PANELS1 = 438
-Y_PANELS2 = 578
-Y_BOTTOM = 718
-Y_DATECHECK = 898
-Y_FOOTER = 964
+# (round 4) per-item cards need a real vertical gutter between the two
+# panel rows, so the rows do not read as one tall block: row 2 and
+# everything below it move down 6px. The bottom keeps its internal
+# gaps (DATE CHECK to footer stays 3px) because Y_DATECHECK and
+# Y_FOOTER move by the same amount; the footer navy shrinks from
+# 60px to 54px tall, which only lowers the dark fraction.
+Y_PANELS2 = 584
+Y_BOTTOM = 724
+Y_DATECHECK = 904
+Y_FOOTER = 970
 
 HERO_STATS = ["4 KILLED", "44 YEARS", "3,915 DEAD"]
 
@@ -991,6 +1004,15 @@ def draw_source_row(cv, font, x, y, w, source, badge):
 
 def draw_hero(cv, font, x, y, w, h, hero, stat):
     num, kicker, headline, dek, source, badge, tag, scene = hero
+    # (round 4) per-item card: white background + hairline side
+    # borders, so each hero reads as its own card instead of blending
+    # into the cream page. The background is drawn first so the scene
+    # and text sit on it. The side borders sit 1px outside the
+    # content rect, in the gutter, so they never touch text or
+    # illustration. (Round 5) no top/bottom border and no long rule
+    # above or below: the white card itself plus the gutter is the
+    # separator between the hero tier and the panel tier.
+    cv.fill_rect(x, y, w, h, WHITE)
     # illustration
     scene(cv, font, x, y, w, 120)
     num_badge(cv, font, x + 16, y + 16, num)
@@ -1011,10 +1033,22 @@ def draw_hero(cv, font, x, y, w, h, hero, stat):
         font.draw(cv, x, yy, ln, F_SERIF, 13, BODY)
         yy += 16
     draw_source_row(cv, font, x, y + 240, w, source, badge)
+    # (round 4) side borders, 1px outside the content rect.
+    cv.fill_rect(x - 1, y, 1, h, LINE)
+    cv.fill_rect(x + w, y, 1, h, LINE)
 
 
 def draw_panel(cv, font, x, y, w, h, panel):
     num, kicker, headline, dek, source, badge, tag, scene, stat = panel
+    # (round 4) per-item card: white background + hairline side
+    # borders, so each panel reads as its own card. Same reasoning
+    # as draw_hero. The 6px cream gap between the two panel rows
+    # (Y_PANELS2 moved to 584) is the bottom/top edge between rows.
+    # (Round 5) no long rule above row 1: the white card itself plus
+    # the gutter separates the panel tier from the hero tier above.
+    # The bottom edge of row 2 is the single long TIER_BLUE rule at
+    # Y_BOTTOM+2, so no bottom border is drawn.
+    cv.fill_rect(x, y, w, h, WHITE)
     scene(cv, font, x, y, w, 52)
     num_badge(cv, font, x + 12, y + 12, num, r=10, color=TIER_BLUE)
     tw = font.width(tag, F_SANS_BOLD, 10) + 12
@@ -1033,6 +1067,9 @@ def draw_panel(cv, font, x, y, w, h, panel):
         font.draw(cv, x, yy, ln, F_SERIF, 12, BODY)
         yy += 13
     draw_source_row(cv, font, x, y + 140, w, source, badge)
+    # (round 4) side borders, 1px outside the content rect.
+    cv.fill_rect(x - 1, y, 1, h, LINE)
+    cv.fill_rect(x + w, y, 1, h, LINE)
 
 
 def draw_masthead(cv, font):
@@ -1103,6 +1140,16 @@ def draw_bottom(cv, font):
               F_SANS_BOLD, 12, RED)
     font.draw(cv, ax + aw - 48, Y_BOTTOM + 16, "25 MORE",
               F_SANS_BOLD, 11, MUTED)
+    # (round 5) alternating row bands behind the ALSO ON items, the
+    # way the winner's text-only list does it: the cream page gets a
+    # slightly darker band on every other row, so each text-only item
+    # reads apart from its neighbours. The pictured stories already
+    # have white cards; the text-only items get this instead. Bands
+    # are drawn before the text so the glyphs sit on top. Row pitch
+    # is 12px, so each band is 12px tall and tiles the row exactly.
+    for row in range(13):
+        if row % 2 == 1:
+            cv.fill_rect(ax, Y_BOTTOM + 20 + row * 12, aw, 12, STRIPE)
     col_w = (aw - 12) // 2
     for i, (num, region, headline, source, tag) in enumerate(ALSO):
         c = i // 13
@@ -1179,18 +1226,19 @@ def build():
     draw_subhead(cv, font)
     draw_numbers(cv, font)
     draw_timeline(cv, font)
-    # tier rules (user addition A): GOLD marks the TOP tier (heroes),
-    # TIER_BLUE marks the MIDDLE tier (panels); the BOTTOM tier (ALSO
-    # ON + DATE CHECK, map removed round 3) gets its own TIER_BLUE
-    # rule at the panel boundary, so all three tiers read apart.
-    cv.fill_rect(MARGIN, 184, CONTENT_W, 3, GOLD)
+    # (round 5) the long rules above the heroes (gold 184) and above
+    # the panels (blue 434) are REMOVED on the user's order: the top
+    # and middle tiers are already apart by their own white cards +
+    # gutters, so they do not need a long line. The ONLY long rule
+    # left is the one below the panels (Y_BOTTOM+2), which separates
+    # the middle tier (panels) from the bottom tier (ALSO ON + DATE
+    # CHECK).
     # heroes: three columns
     gutter = 12
     hw = (CONTENT_W - 2 * gutter) // 3
     for i, hero in enumerate(HEROES):
         x = MARGIN + i * (hw + gutter)
         draw_hero(cv, font, x, Y_HEROES, hw, 250, hero, HERO_STATS[i])
-    cv.fill_rect(MARGIN, 434, CONTENT_W, 3, TIER_BLUE)
     # panels: two rows of five
     pw = (CONTENT_W - 4 * gutter) // 5
     for i, panel in enumerate(PANELS):
@@ -1199,9 +1247,10 @@ def build():
         x = MARGIN + col * (pw + gutter)
         y = Y_PANELS1 if row == 0 else Y_PANELS2
         draw_panel(cv, font, x, y, pw, 140, panel)
-    # (round 3) middle-bottom boundary: TIER_BLUE rule just below the
-    # panels, framing the middle tier the way the 434 rule frames its
-    # top. At Y_BOTTOM+2 so the panel source rows keep a 2px gap.
+    # (round 3, kept round 5) middle-bottom boundary: the ONLY long
+    # rule left. TIER_BLUE just below the panels, separating the
+    # middle tier (panels) from the bottom tier (ALSO ON + DATE
+    # CHECK). At Y_BOTTOM+2 so the panel source rows keep a 2px gap.
     cv.fill_rect(MARGIN, Y_BOTTOM + 2, CONTENT_W, 3, TIER_BLUE)
     draw_bottom(cv, font)
     draw_datecheck(cv, font)
