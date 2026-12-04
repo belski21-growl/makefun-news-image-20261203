@@ -530,3 +530,255 @@ dan data CONTINENTS/PINS dibiarkan di kode (tidak dipakai).
 - Fasad retak hero 1 tetap hitam pekat (diterima r3). "UK Rassvet
   sanctions Wed" di DATE CHECK tetap terbelah baris 3-4. Koin emas
   panel 7 tetap sebagian tertutup THU.
+
+## Fix round 4 (feedback user langsung 4 Des 13:53 WIB + screenshot juara 29 Nov) - 4 Des 2026 ~14:00 WIB
+
+Perintah user: "Highlightnya bukan cuman misahin antara atas bawah
+tengah, tapi per berita yang ada gambarnya dipisah." Maksudnya:
+pemisah di juara BUKAN cuma antar tier, tapi PER BERITA. Setiap
+berita yang ada gambarnya (3 hero + 10 panel) adalah kartu sendiri
+yang terpisah jelas dari berita sebelahnya. Di r3, panel-panel masih
+nempel satu sama lain dalam satu hamparan krem yang sama, cuma
+dipisah antar tier.
+
+### Yang dipelajari dari juara (screenshot @mals620, 29 Nov, 1st $20)
+Juara pakai kartu putih sendiri per berita di atas latar yang lebih
+hangat, dengan gutter yang kelihatan antar kartu. Prinsip yang
+ditiru: tiap berita = kartu sendiri yang terpisah (latar kartu
+beda dari latar halaman + gutter). Bukan meniru plek warna/desain
+juara. Pengukuran piksel screenshot juara tidak konklusif (gambar
+tampil di-downscale di halaman), jadi keputusan diambil dari
+tampilan visualnya: kartu putih + gutter jelas.
+
+### Mekanisme pemisah per item yang dipilih
+- Latar kartu PUTIH (255, 255, 255) untuk tiap hero (3) dan tiap
+  panel (10), digambar dulu sebelum ilustrasi/teks. Latar halaman
+  tetap CREAM (247, 242, 228). Gutter horizontal 12px (krem) antar
+  kartu kini kelihatan karena kartu putih diapit krem.
+- Border samping LINE (214, 206, 188, konstanta hairline yang sudah
+  ada tapi belum pernah dipakai) 1px di kiri (x-1) dan kanan (x+w)
+  tiap kartu, di dalam gutter sehingga tidak pernah menyentuh teks
+  atau ilustrasi. Top/bottom kartu tidak diberi border: atas/bawah
+  hero dan panel sudah dibingkai rule tier (gold 184, biru 434,
+  biru 726) dan celah antar baris (di bawah).
+- Celah vertikal 6px antar baris panel: Y_PANELS2 578 ke 584,
+  Y_BOTTOM 718 ke 724, Y_DATECHECK 898 ke 904, Y_FOOTER 964 ke
+  970 (semua +6). Tanpa ini, kartu putih baris 1 dan baris 2 akan
+  menyatu vertikal jadi satu blok. Celah 6px krem (578-583) kini
+  memisah baris 1 dan baris 2. Gap internal bawah tetap: DATE
+  CHECK ke footer tetap celah 3px karena keduanya geser bersama;
+  footer navy menyusut 60px ke 54px (masih muat, slack ~10px).
+- Konstanta PAPER (252, 249, 240, "card background") TIDAK dipakai:
+  bedanya dengan CREAM terlalu kecil (luminansi selisih ~7),
+  WHITE (selisih ~13) jauh lebih jelas sebagai kartu.
+
+### Perubahan
+- draw_hero: fill_rect kartu WHITE (x, y, w, h) di awal; border
+  samping LINE di akhir (x-1 dan x+w, tinggi h).
+- draw_panel: sama (fill WHITE + border samping LINE).
+- Y_PANELS2/Y_BOTTOM/Y_DATECHECK/Y_FOOTER +6 (lihat atas).
+- TIDAK diubah: urutan hero, 38 cerita, tag THU/WED, region bar,
+  strip angka, timeline, isi DATE CHECK, klausa konsekuensi hero
+  (M3), bendera/fasad hero 1 (M4), headline panel 8 "Nvidia Huang"
+  (m12 diterima), leading dek (13), posisi sumber (y+140).
+  Peta tetap HILANG (tidak dikembalikan). Titik rapat 0px
+  sumber-baris-1 vs ilustrasi-baris-2 (m13, diterima r4) TIDAK
+  disentuh; sumber TIDAK digeser.
+
+### Verifikasi piksel (diukur, bukan klaim)
+- Latar kartu putih: area teks hero 1 (100,380) dan (300,380)
+  = (255, 255, 255); panel 4 (50,520) dan panel 5 (250,520)
+  = (255, 255, 255).
+- Border LINE: hero 1 kiri (15,350) dan kanan (338,350)
+  = (214, 206, 188); panel 4 kiri (15,520) dan kanan (204,520)
+  = (214, 206, 188); panel 9 kiri (15,660) dan kanan (204,660)
+  = (214, 206, 188). Di dalam kartu putih, di luar kartu krem.
+- Gutter horizontal: antar hero 1-2 (340,380) dan antar panel
+  4-5 (210,520) = CREAM (247, 242, 228).
+- Celah antar baris panel: kolom x=100, y=576-577 putih (kartu
+  baris 1), y=578-583 krem (celah 6px), y=584 ilustrasi baris 2.
+  Sumber panel baris 1: tinta di (50,577) = MUTED, (50,578) =
+  krem (celah). Sumber tidak menyentuh baris 2.
+- Dark fraction lum<60: 19,93% (dari 20,35% r4 / 20,54% r3),
+  di bawah 21%. lum<80: 23,22%. Putih menurunkan dark fraction.
+
+### Verifikasi visual (dilihat sendiri)
+- Full-size 1024x1024: 3 hero terbaca sebagai 3 kartu putih
+  sendiri; 10 panel terbaca sebagai 10 kartu putih sendiri;
+  gutter krem vertikal dan celah horizontal antar baris kelihatan
+  di full-size. Tiga tier tetap beda (gold 184, biru 434, biru
+  726). Peta tetap hilang. ALSO ON lebar penuh, DATE CHECK 4
+  baris, footer terbaca.
+- Crop heroes (1x): tiap hero kartu putih sendiri, bendera +
+  fasad retak + 2 asap hero 1 utuh, badge "4 KILLED" / "44 YEARS"
+  / "3,915 DEAD" utuh, kicker + headline + dek + sumber bersih.
+- Crop panelrows (1x): baris 1 dan baris 2 terpisah oleh celah
+  krem; tiap panel kartu putih sendiri; badge dan tag utuh.
+- Crop 3x panel 4-5: kartu putih + border LINE kelihatan;
+  ilustrasi dome + bar chart utuh; headline/dek/sumber bersih,
+  tidak ada regresi. B1 tetap tertutup.
+- Crop 2x masthead: ekor "y" "Thursday" jelas di atas strip
+  "38 STORIES", celah 5px tetap (tidak regresi).
+- Crop bottom (1x): ALSO ON 25 headline lengkap (0
+  dipendekkan), DATE CHECK 4 baris bersih, footer navy utuh,
+  rule biru 726 kelihatan di atas ALSO ON.
+- Perbandingan dengan juara: pemisah per item kini setara
+  prinsipnya (kartu putih + gutter jelas). Bedanya: juara pakai
+  1 hero besar + peta vertikal di kanan; kita 3 hero + 10 panel
+  tanpa peta (perintah user). Struktur kartu per berita sudah
+  sama jelasnya.
+
+### Uji deterministik
+- 2 run di venv tanpa PIL (python3 -P -s, MAKEFUN_OUTPUT_DIR ke dir
+  kosong): exit 0, byte-identical.
+- sha256 baru: 86600a646be6afe4da172ef1a7c64998d890966faf32e3cc693bb1e05f9dd6c5
+- Ukuran: 193.731 byte (dari 190.865, kartu putih + border),
+  1024x1024, PNG valid, di bawah 1 MiB.
+- main.py tetap stdlib-only (os/struct/sys/zlib), 1.231 baris,
+  0 em/en dash di semua file.
+
+### Catatan yang masih terbuka (bukan blocker)
+- Border LINE (214, 206, 188) cukup halus; pemisah utama adalah
+  kontras kartu putih vs gutter krem, bukan bordernya. Kalau user
+  mau border lebih tegas, ganti LINE ke warna lebih gelap.
+- m13 (celah 0px sumber-baris-1 vs ilustrasi-baris-2, diterima
+  r4) kini tertutup oleh celah 6px krem: tinta sumber berakhir
+  577, celah krem 578-583, ilustrasi baris 2 mulai 584. Bukan
+  lagi 0px; sudah ada jarak nyata 6px.
+- Fasad retak hero 1 tetap hitam pekat (diterima r3). "UK Rassvet
+  sanctions Wed" di DATE CHECK tetap terbelah baris 3-4. Koin emas
+  panel 7 tetap sebagian tertutup THU. Badge/pill overlay di atas
+  ilustrasi sesuai desain (m14, diterima r4).
+
+## Fix round 5 (feedback user langsung 4 Des 14:01 WIB + 2 screenshot crop juara) - 4 Des 2026 ~14:05-14:20 WIB
+
+Perintah user: (1) berita tanpa gambar (ALSO ON, teks saja) perlu
+garis selang-seling seperti juara; (2) garis panjang HANYA untuk
+memisahkan tengah dan bawah, hapus rule gold 184 dan rule biru 434,
+sisakan hanya rule biru di atas ALSO ON. Alasan user: tengah dan
+atas sudah terpisah oleh kotak masing-masing (kartu putih hero +
+panel + gutter).
+
+### Yang dipelajari dari juara (screenshot 29 Nov, @mals620)
+Screenshot juara 1 (ALSO ON + DATE CHECK, 538x136, di-zoom 2x):
+daftar ALSO ON juara memakai shading baris selang-seling (zebra
+striping), BUKAN garis horizontal antar baris. Band selang-seling
+berwarna tan muda, menjangkau semua kolom, tiap band setinggi satu
+baris. Prinsip yang ditiru: tiap item teks dipisah oleh latar
+selang-seling. Bukan meniru plek warna juara. Screenshot juara 2
+(detail badge/panel) hanya referensi tambahan, tidak ada perubahan
+badge di ronde ini.
+
+### Perubahan 1 - ALSO ON garis selang-seling (striping)
+- Konstanta baru STRIPE = (236, 229, 208). Luminansi ~229 vs CREAM
+  ~242 (selisih ~13, setara kontras kartu putih vs krem di ronde 4
+  yang terbukti kelihatan). Cukup gelap untuk kelihatan di full-size,
+  cukup terang untuk tidak menambah dark fraction (lum 229 jauh di
+  atas 60).
+- draw_bottom: sebelum loop item, untuk tiap baris ganjil (row % 2
+  == 1) digambar band STRIPE selebar penuh ALSO ON (ax..ax+aw,
+  tinggi 12px = pitch baris, y = Y_BOTTOM + 20 + row*12). Baris
+  genap tetap CREAM. Band digambar sebelum teks supaya glyph duduk
+  di atas band. 13 baris, 6 band stripe (baris 1,3,5,7,9,11).
+- Isi ALSO ON TIDAK diubah (25 headline, 0 dipendekkan, source/tag
+  rata kanan tetap). DATE CHECK tidak diberi striping (paragraf,
+  bukan daftar item).
+
+### Perubahan 2 - hapus rule gold 184 dan biru 434
+- build(): dihapus `cv.fill_rect(MARGIN, 184, CONTENT_W, 3, GOLD)`
+  dan `cv.fill_rect(MARGIN, 434, CONTENT_W, 3, TIER_BLUE)`.
+- DISISAKAN hanya `cv.fill_rect(MARGIN, Y_BOTTOM + 2, CONTENT_W, 3,
+  TIER_BLUE)` (y=726), pemisah tengah (panel) dan bawah (ALSO ON +
+  DATE CHECK).
+- Konstanta GOLD dan TIER_BLUE tetap dipakai di tempat lain
+  (masthead kicker, badge/pill/kicker panel, rule bawah), jadi
+  tidak dihapus. Komentar build()/draw_hero()/draw_panel() yang
+  menyebut rule sebagai tepi tier diperbarui.
+- Geometri sambungan (diukur dari piksel r4 sebelum hapus): kartu
+  putih hero berakhir y=437, ilustrasi panel mulai y=438 (tidak ada
+  celah krem di antaranya); rule biru 434-436 sebelumnya menimpa
+  tepi bawah kartu hero. Timeline berakhir ~y=183 (krem), hero
+  mulai y=188. Sesudah hapus, batas hero-panel dibawa oleh
+  perubahan warna (putih hero ke ilustrasi panel berwarna) +
+  perubahan kolom (3 kartu lebar ke 5 kartu sempit); batas
+  timeline-hero dibawa oleh perubahan warna (krem ke ilustrasi
+  hero berwarna).
+
+### Verifikasi piksel (diukur, bukan klaim)
+- Dark fraction lum<60: 19,96% (dari 19,93% r4), di bawah 21%.
+  lum<80: 23,18%. Stripe nyaris tidak menambah gelap.
+- Rule: y=184-186 CREAM di x=100/500/900 (gold HILANG); y=434-436
+  WHITE di x=100/500/900 (biru HILANG, kini putih kartu hero);
+  y=726-728 TIER_BLUE di x=100/500/900 (rule tengah-bawah ADA).
+- Striping ALSO ON (x=512, gutter antar kolom, tengah tiap band):
+  baris genap 0,2,4,6,8,10,12 = CREAM (247,242,228); baris ganjil
+  1,3,5,7,9,11 = STRIPE (236,229,208). Selang-seling persis.
+- Sambungan hero-panel (x=100): putih y=430-437 (kartu hero),
+  ilustrasi panel mulai y=438 (sky hangat 244,226,190). Tidak ada
+  rule, tidak ada celah krem; batasnya transisi putih ke ilustrasi.
+
+### Verifikasi visual (dilihat sendiri)
+- Full-size 1024x1024: striping ALSO ON kelihatan (baris ganjil
+  tan, genap krem), tiap item teks terpisah. Rule biru 726 jelas di
+  atas ALSO ON, satu-satunya garis panjang. Hero dan panel tetap
+  terbaca sebagai tier yang beda (3 kartu besar ke 10 kartu kecil,
+  kolom berubah). Masthead, numbers strip, timeline, DATE CHECK,
+  footer utuh.
+- Crop 2x ALSO ON (0,720,1024,910): band selang-seling jelas di
+  kedua kolom; 25 headline lengkap (0 dipendekkan); source/tag rata
+  kanan; rule biru 726 kelihatan di atas header ALSO ON.
+- Crop 3x sambungan hero-panel (0,400,1024,480): dek + sumber hero
+  di atas putih, ilustrasi panel 4-8 (dome, bar chart, perahu,
+  grafik, gedung) langsung di bawahnya. TIDAK ADA rule biru lagi.
+  Batas terbaca lewat perubahan warna (putih ke ilustrasi) dan
+  perubahan kolom (3 ke 5). Penilaian jujur: batas ini LEBIH HALUS
+  daripada versi ber-rule; tier tetap tidak menyatu (kartu dan
+  kolom berubah), tapi pemisahnya kini dibawa kartu sendiri, persis
+  seperti yang diperintahkan user. TIDAK dikembalikan rule-nya
+  (perintah user eksplisit); dicatat di sini sebagai penilaian.
+- Crop 3x sambungan timeline-hero (0,160,1024,210): teks timeline
+  di krem, ilustrasi hero (sky + badge 1/2/3 + tag THU) langsung
+  di bawahnya. Batas terbaca lewat perubahan warna (krem ke
+  ilustrasi). Gold rule 184 HILANG, tidak ada garis.
+- Crop 2x masthead: ekor "y" "Thursday" jelas di atas strip "38
+  STORIES", celah 5px tetap (tidak regresi). Subhead + rule merah
+  2px di bawahnya utuh (itu rule subhead, bukan rule tier, tidak
+  dihapus).
+- Crop 2x panel row 1: panel 4-8 bersih, headline/dek/sumber
+  lengkap, B1 tetap tertutup (tidak ada glyph bersentuhan).
+  Headline panel 8 tetap "Nvidia Huang" (m12 diterima).
+- Crop 2x bawah (0,900,1024,1024): DATE CHECK 4 baris lengkap
+  ("UK Rassvet sanctions" tetap terbelah baris 3-4, diterima);
+  footer 2 baris + HOW SURE + region bar "38 STORIES - 10
+  REGIONS: EUROPE 6 - EAST ASIA 3 - SOUTH ASIA 3 - SE ASIA 3 -
+  OCEANIA 2 - MIDDLE EAST 6 - AFRICA 4 - NORTH AMERICA 7 - LATIN
+  AMERICA 3 - WORLD 1" lengkap (jumlah 38, rekonsiliasi persis).
+- Perbandingan dengan juara 1: pemisah antar item teks kini setara
+  prinsipnya (band selang-seling per baris, menjangkau semua
+  kolom). Bedanya: juara 3 kolom, kita 2 kolom; juara band-nya
+  sedikit lebih kontras (perkiraan visual, screenshot juara
+  di-downscale sehingga pengukuran pikselnya tidak konklusif).
+
+### Uji deterministik
+- 2 run di venv tanpa PIL (python3 -P -s, MAKEFUN_OUTPUT_DIR ke dir
+  kosong): exit 0, byte-identical.
+- sha256 baru: 7529295aa61d3da57e3607285677b5456e7232d1dd628ad017d4ce9e2b661563
+- Ukuran: 195.718 byte (dari 193.731, striping +2KB), 1024x1024,
+  PNG valid (SOI/EOI ada, decode zlib penuh 3.146.752 byte),
+  di bawah 1 MiB.
+- main.py tetap stdlib-only (os/struct/sys/zlib), 1.253 baris,
+  0 em/en dash di semua file.
+
+### Catatan yang masih terbuka (bukan blocker)
+- Batas hero-panel kini lebih halus tanpa rule biru 434 (lihat
+  penilaian di atas). Tier tetap terbaca lewat kartu + kolom, tapi
+  kalau user merasa masih kabur, perbaikan yang aman adalah celah
+  krem 4-6px antar tier (geser Y_PANELS1 ke bawah), BUKAN
+  mengembalikan rule tanpa perintah.
+- Batas timeline-hero kini tanpa gold rule 184; dibawa oleh
+  ilustrasi hero. Sama seperti di atas, terbaca tapi lebih halus.
+- Fasad retak hero 1 tetap hitam pekat (diterima r3). "UK Rassvet
+  sanctions Wed" di DATE CHECK tetap terbelah baris 3-4. Koin emas
+  panel 7 tetap sebagian tertutup THU. Badge/pill overlay di atas
+  ilustrasi sesuai desain (m14, diterima r4). Border LINE halus
+  (m15, diterima r5).
