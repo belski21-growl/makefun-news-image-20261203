@@ -952,18 +952,26 @@ Y_MASTHEAD = 0
 Y_SUBHEAD = 92
 Y_NUMBERS = 114
 Y_TIMELINE = 166
-Y_HEROES = 188
-Y_PANELS1 = 438
+# (round 6) cream gaps between tiers, on the user's order: the user
+# agrees with the builder/Goldfish suggestion (a cream gap, NOT a
+# long rule back) and still sees the tiers as connected in r5. Every
+# tier boundary now has a real cream gap that is VISIBLE at full size
+# and at thumbnail: timeline->hero 9px, hero->panel 10px, panel row
+# 1->row 2 10px, panel->ALSO ON 6px cream before the single blue
+# rule. The gaps are paid for by shrinking the illustrations (hero
+# 120->110, panel 52->48) and the card heights (hero 250->240, panel
+# 140->136); the text inside each card shifts up by the same amount
+# so internal spacing is unchanged. Footer slack is 5px.
+Y_HEROES = 194
+Y_PANELS1 = 444
 # (round 4) per-item cards need a real vertical gutter between the two
-# panel rows, so the rows do not read as one tall block: row 2 and
-# everything below it move down 6px. The bottom keeps its internal
-# gaps (DATE CHECK to footer stays 3px) because Y_DATECHECK and
-# Y_FOOTER move by the same amount; the footer navy shrinks from
-# 60px to 54px tall, which only lowers the dark fraction.
-Y_PANELS2 = 584
-Y_BOTTOM = 724
-Y_DATECHECK = 904
-Y_FOOTER = 970
+# panel rows, so the rows do not read as one tall block. (Round 6)
+# the 6px gutter from round 4 still reads as connected at thumbnail,
+# so it is widened to 10px.
+Y_PANELS2 = 590
+Y_BOTTOM = 730
+Y_DATECHECK = 910
+Y_FOOTER = 976
 
 HERO_STATS = ["4 KILLED", "44 YEARS", "3,915 DEAD"]
 
@@ -1007,69 +1015,82 @@ def draw_hero(cv, font, x, y, w, h, hero, stat):
     # (round 4) per-item card: white background + hairline side
     # borders, so each hero reads as its own card instead of blending
     # into the cream page. The background is drawn first so the scene
-    # and text sit on it. The side borders sit 1px outside the
-    # content rect, in the gutter, so they never touch text or
+    # and text sit on it. The side borders sit 2px outside the
+    # content rect (round 7: was 1px, user asked to thicken them a
+    # little), in the gutter, so they never touch text or
     # illustration. (Round 5) no top/bottom border and no long rule
     # above or below: the white card itself plus the gutter is the
     # separator between the hero tier and the panel tier.
     cv.fill_rect(x, y, w, h, WHITE)
-    # illustration
-    scene(cv, font, x, y, w, 120)
+    # illustration (round 6: 110px, was 120px, to pay for the 10px
+    # cream gap to the panel tier below; scenes scale with h)
+    scene(cv, font, x, y, w, 110)
     num_badge(cv, font, x + 16, y + 16, num)
     tw = font.width(tag, F_SANS_BOLD, 10) + 12
     tag_pill(cv, font, x + w - tw - 8, y + 8, tag)
     sw = font.width(stat, F_SANS_BOLD, 11) + 12
-    pill(cv, font, x + w - sw - 8, y + 120 - 22, stat, RED, WHITE, 11)
-    # kicker + headline + dek + source
-    font.draw(cv, x, y + 134, kicker, F_SANS_BOLD, 10, RED)
+    pill(cv, font, x + w - sw - 8, y + 110 - 22, stat, RED, WHITE, 11)
+    # kicker + headline + dek + source (round 6: all shifted up 10px
+    # with the shorter illustration, so internal spacing is unchanged)
+    font.draw(cv, x, y + 124, kicker, F_SANS_BOLD, 10, RED)
     lines = font.wrap(headline, F_SERIF_BOLD, 26, w)
-    yy = y + 158
+    yy = y + 148
     for ln in lines[:2]:
         font.draw(cv, x, yy, ln, F_SERIF_BOLD, 26, INK)
         yy += 31
     dlines = font.wrap(dek, F_SERIF, 13, w)
-    yy = y + 207
+    yy = y + 197
     for ln in dlines[:2]:
         font.draw(cv, x, yy, ln, F_SERIF, 13, BODY)
         yy += 16
-    draw_source_row(cv, font, x, y + 240, w, source, badge)
-    # (round 4) side borders, 1px outside the content rect.
-    cv.fill_rect(x - 1, y, 1, h, LINE)
-    cv.fill_rect(x + w, y, 1, h, LINE)
+    draw_source_row(cv, font, x, y + 230, w, source, badge)
+    # (round 4) side borders, 2px outside the content rect (round 7:
+    # was 1px). The inner edge stays at x-1 / x+w, so the extra
+    # pixel goes into the 12px gutter, never into text or scene.
+    cv.fill_rect(x - 2, y, 2, h, LINE)
+    cv.fill_rect(x + w, y, 2, h, LINE)
 
 
 def draw_panel(cv, font, x, y, w, h, panel):
     num, kicker, headline, dek, source, badge, tag, scene, stat = panel
     # (round 4) per-item card: white background + hairline side
     # borders, so each panel reads as its own card. Same reasoning
-    # as draw_hero. The 6px cream gap between the two panel rows
-    # (Y_PANELS2 moved to 584) is the bottom/top edge between rows.
-    # (Round 5) no long rule above row 1: the white card itself plus
-    # the gutter separates the panel tier from the hero tier above.
-    # The bottom edge of row 2 is the single long TIER_BLUE rule at
-    # Y_BOTTOM+2, so no bottom border is drawn.
+    # as draw_hero. The 10px cream gap between the two panel rows
+    # (round 6, was 6px in round 4) is the bottom/top edge between
+    # rows. (Round 5) no long rule above row 1: the white card itself
+    # plus the gutter separates the panel tier from the hero tier
+    # above. The bottom edge of row 2 is the single long TIER_BLUE
+    # rule at Y_BOTTOM+2, so no bottom border is drawn.
     cv.fill_rect(x, y, w, h, WHITE)
-    scene(cv, font, x, y, w, 52)
+    # (round 6) illustration 48px, was 52px, to pay for the wider
+    # 10px cream gap between the panel rows; scenes scale with h.
+    # 48px is the floor: at 44px the tallest climate bar would poke
+    # 1px above the illustration top.
+    scene(cv, font, x, y, w, 48)
     num_badge(cv, font, x + 12, y + 12, num, r=10, color=TIER_BLUE)
     tw = font.width(tag, F_SANS_BOLD, 10) + 12
     tag_pill(cv, font, x + w - tw - 6, y + 6, tag)
     sw = font.width(stat, F_SANS_BOLD, 10) + 10
-    pill(cv, font, x + w - sw - 6, y + 52 - 18, stat, TIER_BLUE, WHITE, 10)
-    font.draw(cv, x, y + 64, kicker, F_SANS_BOLD, 9, TIER_BLUE)
+    pill(cv, font, x + w - sw - 6, y + 48 - 18, stat, TIER_BLUE, WHITE, 10)
+    # (round 6) text shifted up 4px with the shorter illustration, so
+    # internal spacing is unchanged.
+    font.draw(cv, x, y + 60, kicker, F_SANS_BOLD, 9, TIER_BLUE)
     lines = font.wrap(headline, F_SERIF_BOLD, 17, w)
-    yy = y + 80
+    yy = y + 76
     for ln in lines[:2]:
         font.draw(cv, x, yy, ln, F_SERIF_BOLD, 17, INK)
         yy += 20
     dlines = font.wrap(dek, F_SERIF, 12, w)
-    yy = y + 116
+    yy = y + 112
     for ln in dlines[:2]:
         font.draw(cv, x, yy, ln, F_SERIF, 12, BODY)
         yy += 13
-    draw_source_row(cv, font, x, y + 140, w, source, badge)
-    # (round 4) side borders, 1px outside the content rect.
-    cv.fill_rect(x - 1, y, 1, h, LINE)
-    cv.fill_rect(x + w, y, 1, h, LINE)
+    draw_source_row(cv, font, x, y + 136, w, source, badge)
+    # (round 4) side borders, 2px outside the content rect (round 7:
+    # was 1px). Same as draw_hero: inner edge unchanged, extra pixel
+    # goes into the 12px gutter.
+    cv.fill_rect(x - 2, y, 2, h, LINE)
+    cv.fill_rect(x + w, y, 2, h, LINE)
 
 
 def draw_masthead(cv, font):
@@ -1233,20 +1254,22 @@ def build():
     # left is the one below the panels (Y_BOTTOM+2), which separates
     # the middle tier (panels) from the bottom tier (ALSO ON + DATE
     # CHECK).
-    # heroes: three columns
+    # heroes: three columns (round 6: height 240, was 250, the
+    # illustration shrank 120->110 to pay for the cream gaps)
     gutter = 12
     hw = (CONTENT_W - 2 * gutter) // 3
     for i, hero in enumerate(HEROES):
         x = MARGIN + i * (hw + gutter)
-        draw_hero(cv, font, x, Y_HEROES, hw, 250, hero, HERO_STATS[i])
-    # panels: two rows of five
+        draw_hero(cv, font, x, Y_HEROES, hw, 240, hero, HERO_STATS[i])
+    # panels: two rows of five (round 6: height 136, was 140, the
+    # illustration shrank 52->48 to pay for the cream gaps)
     pw = (CONTENT_W - 4 * gutter) // 5
     for i, panel in enumerate(PANELS):
         row = i // 5
         col = i % 5
         x = MARGIN + col * (pw + gutter)
         y = Y_PANELS1 if row == 0 else Y_PANELS2
-        draw_panel(cv, font, x, y, pw, 140, panel)
+        draw_panel(cv, font, x, y, pw, 136, panel)
     # (round 3, kept round 5) middle-bottom boundary: the ONLY long
     # rule left. TIER_BLUE just below the panels, separating the
     # middle tier (panels) from the bottom tier (ALSO ON + DATE
