@@ -219,3 +219,314 @@ dan baris sumber semua bersih.
   Goldfish tidak mem-flag, tidak disentuh di ronde ini.
 - M3 (WHY IT MATTERS), M4 (ilustrasi hero Kyiv), M5 (pin 7/8
   bertumpuk) belum dikerjakan, sesuai perintah ronde ini.
+
+## Fix round 2 (Goldfish r2: M3 + M4 + M5 + m6 + 2 tambahan user) - 4 Des 2026 ~13:15-14:00 WIB
+
+Review: goldfish-review-r2.md (verdict LAYAK SUBMIT, estimasi rank
+40-90, top-50 30-40%). Perintah user 13:13 WIB: "Gas semua M nya"
+plus 2 tambahan: (A) bedain highlight per tier supaya jelas bagian
+atas/tengah/bawah, (B) rapihkan tulisan kecil warna hitam, tengah
+(dek panel) dan bawah (ALSO ON + DATE CHECK + label peta) yang
+paling tidak beraturan. Scope ronde ini SEMUA M + A + B. Leading dek
+panel (13) dan posisi baris sumber (y+140) TIDAK digeser, sesuai
+aturan keras (B1 bersih, y+144 terbukti merusak).
+
+### M3 - dek hero berakhir dengan klausa konsekuensi
+
+Ketiga dek hero ditulis ulang, masing-masing berakhir dengan satu
+klausa konsekuensi terverifikasi, tetap 2 baris (w=322, serif 13,
+diuji wrap sebelum dipakai):
+
+- Hero 1: "Third straight daytime strike; Wed toll 24 nationwide;
+  Kyiv daytime now a front line." Klausa "Kyiv daytime now a front
+  line" didukung pola serangan siang hari ketiga berturut-turut di
+  Kyiv (sumber yang sama dengan cerita hero 1). Kata "embassy and
+  Opera hit" dibuang supaya muat 2 baris; "nationwide" dari M1 tetap.
+- Hero 2: "First state visit in 44 years ends Thu; Tianjin tour,
+  tea with Xi; ties with Beijing deepen." Klausa "ties with Beijing
+  deepen" sesuai saran Goldfish (Reuters/Yonhap).
+- Hero 3: "26 Aug floods; toll 5,366, 623 foreigners, 19 nations;
+  families can claim death certificates." Klausa "families can
+  claim death certificates" adalah konsekuensi hukum langsung dari
+  deklarasi NDRRMA (saran Goldfish AP/CNN). "Three months after
+  the" dibuang supaya muat 2 baris.
+
+Verifikasi crop 2x hero 1-3: ketiga dek terbaca penuh 2 baris,
+klausa konsekuensi kelihatan di akhir baris 2.
+
+### M4 - ilustrasi hero 1 Kyiv diperkaya
+
+scene_kyiv ditambah tiga elemen, badge "4 KILLED" dan headline
+dipertahankan:
+
+- Bendera Ukraina di tiang di atas atap mall kiri (biru (0,87,184)
+  atas, kuning (255,215,0) bawah, 24x14 px, tiang 20 px).
+- Fasad retak: poligon jagged gelap (48,44,40) di tengah mall
+  (lebar 28 px, tinggi 26 px) + 3 segitiga puing di dasar fasad.
+- Kolom asap kedua: 3 lingkaran abu-abu (150,148,142) di atas
+  retakan, di samping kolom asap lama.
+
+Verifikasi crop 2x hero 1: bendera biru-kuning jelas di atap mall,
+fasad retak hitam kelihatan di tengah mall, dua kolom asap kelihatan,
+badge "4 KILLED" utuh. Hero 2 Kim dan hero 3 Nepal TIDAK diubah.
+
+### M5 - pin 7 dan 8 dipisah + semua overlap pin diperbaiki
+
+Peta diperiksa dulu (diukur jarak pusat antar pin): pin 7-8 hampir
+bersentuhan (celah ~1,5 px), pin 2-9 OVERLAP (jarak 9,5 px), pin 1-11
+bersentuhan (16 px), pin 4-3 OVERLAP (10,8 px). Koordinat PINS baru:
+1:(175,40), 2:(238,44), 3:(226,60), 4:(212,74), 5:(140,105),
+6:(137,72), 7:(74,44), 8:(98,50), 9:(258,52), 10:(192,66),
+11:(166,62), 12:(274,111), 13:(90,72). Jarak pusat minimum kini
+19,8 px (pasangan 3-4), radius pin 8 px, jadi tidak ada lagi yang
+bersentuhan atau overlap. Angka semua pin tetap terbaca.
+
+Verifikasi crop 3x peta: pin 7 dan 8 terpisah jelas dengan celah
+kelihatan; pin 1-3 merah, pin 4-13 biru (lihat tambahan A); semua
+angka pin terbaca.
+
+### m6 - dark fraction di bawah 21%
+
+- scene_climate latar NAVY (26,43,74) diganti CLIMATE_BG steel blue
+  (66,96,138). Isi grafik dan angka tidak diubah. Daerah panel 5:
+  piksel gelap (lum<60) turun dari 4.775 jadi 0.
+- scene_bitcoin latar (38,38,44) diganti (64,64,72), grid
+  (70,70,78) jadi (100,100,112) supaya tetap kelihatan. Panel 7
+  tetap terbaca sebagai grafik gelap, garis merah dan koin emas
+  tetap jelas.
+- Dark fraction keseluruhan (lum<60): lama 21,61% jadi 20,56%.
+  (lum<80): lama 25,5% jadi 23,84%. Target di bawah 21% TERCAPAI.
+- Catatan: highlight tier sempat memakai NAVY (lum ~42) untuk
+  badge/pill/kicker/pin/rule tengah, dan dark fraction malah naik
+  ke 23,06%. Diganti TIER_BLUE (64,110,168) (lum ~104) supaya
+  highlight tengah tidak menambah piksel gelap. Lihat tambahan A.
+
+### Tambahan user A - highlight beda per tier
+
+Tiga tier kini punya penanda yang beda jelas:
+
+- ATAS (3 hero): badge nomor MERAH, stat pill MERAH, kicker MERAH,
+  plus rule GOLD 3 px di y=184 (di atas hero).
+- TENGAH (10 panel): badge nomor TIER_BLUE (64,110,168), stat pill
+  TIER_BLUE, kicker TIER_BLUE, plus rule TIER_BLUE 3 px di y=434
+  (di atas panel).
+- BAWAH (peta + ALSO ON + DATE CHECK): pin peta 1-3 MERAH (hero),
+  4-13 TIER_BLUE (panel); header "WHERE IT HAPPENED", "ALSO ON
+  THURSDAY 3 DECEMBER", "NOT 3 DECEMBER, LEFT OUT:" tetap MERAH.
+
+Palet tetap krem + serif + navy; struktur template tidak dirombak.
+Verifikasi full-size: gold rule kelihatan di atas hero, blue rule
+kelihatan di atas panel, badge/pill/kicker panel biru beda jelas
+dari badge/pill/kicker hero yang merah.
+
+### Tambahan user B - tulisan kecil dirapihkan
+
+Verifikasi awal menemukan 3 pemotongan teks yang selama ini tidak
+kelihatan (wrap 3 baris, hanya 2 yang digambar):
+
+- Panel 8 headline "Nvidia's Huang faces Senate on chips" membungkus
+  3 baris, kata "chips" terpotong. Diperbaiki jadi "Nvidia Huang
+  faces Senate on chips" (P8A, 2 baris).
+- Panel 11 headline "Storm floods 20,000 tents in Gaza" membungkus
+  3 baris, kata "Gaza" terpotong. Diperbaiki jadi "Gaza storm floods
+  20,000 tents" (P11B, 2 baris).
+- Panel 5 dek "Copernicus 2.05C, data out Wed; WMO: El Nino
+  strongest." membungkus 3 baris, kata "strongest." terbuang.
+  Diperbaiki jadi "Copernicus 2.05C, data out Wed; El Nino
+  strongest." (P5C, 2 baris; WMO tetap dikredit di baris sumber).
+  Ini sekaligus menutup catatan lama "dek panel 5 membuang baris
+  ketiga strongest." dari ronde 1.
+
+TENGAH (dek panel): pemotongan di atas diperbaiki, alignment dan
+jarak antar baris tidak diubah (leading 13 tetap, sumber y+140
+tetap). Verifikasi crop 3x panel 5, 7, 8, 9, 11: headline dan dek
+terbaca penuh 2 baris, baris sumber tidak overlap (B1 tetap bersih).
+
+BAWAH (ALSO ON + DATE CHECK + label peta): draw_bottom diubah.
+
+- ALSO ON: source + tag kini di-right-align ke kolom tetap (tag di
+  tepi kanan kolom, source tepat di kiri tag), headline dipendekkan
+  ke ruang sebelum kolom source. Sebelumnya source + tag menempel
+  tepat setelah headline (x bervariasi per baris) sehingga kolom
+  kelihatan tidak beraturan. Kini kolom source/tag rata kanan dan
+  rapih. Uji wrap: 0 headline ALSO ON yang dipotong. Satu headline
+  yang kepanjangan diperpendek: #25 "Trump: US must cut rates,
+  spoke to Warsh" jadi "Trump: cut rates, spoke to Warsh" (inti
+  tetap: Trump, rate cuts, Warsh).
+- DATE CHECK: word wrap + strip dash menggantung (hapus "- " di
+  awal baris kecuali baris pertama, hapus " -" di akhir baris).
+  Hasil 4 baris, tidak ada baris yang diawali atau diakhiri dash
+  menggantung, isi DATE CHECK tidak diubah. Satu artefak wrap:
+  item "UK Rassvet sanctions Wed" terbelah di ujung baris 3 dan
+  awal baris 4 ("Wed" di awal baris 4), diterima karena isi tetap
+  lengkap dan terbaca dalam konteks. Percobaan wrap per item
+  (item-boundary) menghasilkan 5 baris dan baris ke-5 terbuang,
+  jadi tidak dipakai.
+- Label peta "Pins 1-13 = story numbers..." tidak diubah.
+
+Verifikasi crop bottom full-width: kolom ALSO ON rata kanan rapih,
+DATE CHECK 4 baris bersih tanpa dash menggantung, label peta terbaca.
+
+### Catatan koreksi selama ronde 2
+
+- Baris sumber panel sempat diusulkan y+144 (Goldfish r1) dan
+  terbukti merusak; ronde 2 TIDAK menggesernya (tetap y+140).
+- Dek panel sempat diganti BODY ke INK supaya lebih kontras, tapi
+  INK menambah ~2.600 piksel gelap (tepi antialias glyph jatuh di
+  bawah lum 60) dan dark fraction naik. Dikembalikan ke BODY.
+  Keterbacaan tengah sudah diperbaiki lewat pemotongan headline/dek,
+  bukan lewat warna dek.
+- DATE CHECK sempat salah strip: ln[3:] dan ln[:-3] memotong huruf
+  ("Gaza" jadi "aza", "Dec" jadi "De"). Diperbaiki ke ln[2:] dan
+  ln[:-2] ("- " dan " -" masing-masing 2 karakter). Verifikasi:
+  tidak ada kata yang hilang.
+
+### Uji deterministik (venv tanpa PIL, python -P -s)
+
+- Run 1: exit 0, 197.730 byte, 1024x1024.
+- Run 2: exit 0, 197.730 byte, 1024x1024.
+- sha256 (kedua run, identik):
+  759fa059c5113626fd032829175673c4fad93d57a0ed079f36218dbdf9ae230f
+- PNG divalidasi: SOI/EOI ada, decode zlib penuh 3.146.752 byte
+  (1024 baris x (1 + 1024x3)), dimensi 1024x1024, di bawah 1 MiB.
+- Preview baru: ~/workspace/makefun/tmp-workspace/
+  news-image-20261203-entry-r2.png (sha sama dengan di atas).
+- main.py tetap stdlib-only (import os/struct/sys/zlib saja).
+- 0 em dash dan 0 en dash di semua file.
+
+### Verifikasi visual ronde 2 (dilihat langsung, bukan klaim)
+
+- Full-size 1024x1024: struktur lengkap, masthead, numbers strip,
+  timeline, 3 hero, 10 panel, peta + pin 1-13, ALSO ON #14-38,
+  DATE CHECK, footer. Tier atas/tengah/bawah beda jelas.
+- Crop 2x hero 1: bendera Ukraina biru-kuning di atap mall, fasad
+  retak hitam di tengah mall, 2 kolom asap, badge "4 KILLED" utuh,
+  dek 2 baris dengan klausa konsekuensi terbaca.
+- Crop 3x peta: pin 7 dan 8 terpisah jelas, pin 1-3 merah, pin
+  4-13 biru, semua angka terbaca, tidak ada overlap.
+- Crop 3x panel 5: latar steel blue lebih cerah, bar + termometer
+  jelas, dek "El Nino strongest." lengkap, sumber tidak overlap.
+- Crop 3x panel 7: latar abu gelap lebih terang, garis merah dan
+  koin emas jelas, grafik tetap terbaca sebagai grafik gelap.
+- Crop 3x panel 8: headline "Nvidia Huang faces Senate on chips"
+  lengkap 2 baris, "chips" kelihatan.
+- Crop 3x panel 9: dek dan sumber bersih, B1 tetap tertutup.
+- Crop 3x panel 11: headline "Gaza storm floods 20,000 tents"
+  lengkap 2 baris, "Gaza" kelihatan.
+- Crop bottom full-width: ALSO ON kolom source/tag rata kanan
+  rapih, DATE CHECK 4 baris tanpa dash menggantung, footer terbaca.
+- Crop tier-rules: gold rule di atas hero dan blue rule di atas
+  panel kelihatan.
+
+Cacat yang masih kelihatan (diterima, bukan blocker):
+- Fasad retak hero 1 cukup besar dan hitam pekat, tampil sebagai
+  lubang hitam di mall. Terbaca sebagai kerusakan, sesuai maksud M4.
+- Item "UK Rassvet sanctions Wed" di DATE CHECK terbelah di ujung
+  baris 3 dan awal baris 4 (lihat di atas).
+- Koin emas panel 7 sebagian tertutup tag THU (sudah begitu sejak
+  build awal, tidak diubah).
+- Peta dunia tetap garis besar kasar buatan tangan (sudah begitu
+  sejak build awal).
+
+## Fix round 3 (feedback user langsung 4 Des 13:38 + 13:40 + 13:43 + screenshot crop) - 4 Des 2026 ~13:40-14:00 WIB
+
+Perintah user: (1) batas tengah-bawah belum kelihatan, masih nyambung;
+(2) tulisan kecil masih kurang rapih, rapihkan lagi; (3) tulisan
+nempel gambar/garis, jangan sampai nempel; (4) peta boleh dihapus kalau
+bikin tulisan sempit; (5) huruf "y" di "Thursday" masthead nutupin
+strip di bawahnya. Ditambah m12 (panel 8 "Nvidia's Huang").
+
+### Keputusan peta: DIHAPUS
+Peta "WHERE IT HAPPENED" (pin 1-13) dihapus beserta header dan
+captionnya ("Pins 1-13 = story numbers", "Clipper passes Earth 20:14
+UTC"). Alasan: peta makan 280px lebar, kolom ALSO ON cuma 344px
+sehingga banyak headline dipendekkan, dan caption peta ikut menekan
+DATE CHECK. Tanpa peta, ALSO ON selebar penuh (kolom 490px) dan 0 dari
+25 headline dipendekkan (sebelumnya beberapa, termasuk #25). Info
+clipper tidak hilang: sudah ada di strip angka ("20:14 Clipper
+closest, UTC"). M5 (pin dipisah) jadi tidak relevan. Fungsi draw_map
+dan data CONTINENTS/PINS dibiarkan di kode (tidak dipakai).
+
+### Perubahan
+- Batas tengah-bawah: rule TIER_BLUE 3px baru di y=720 (Y_BOTTOM+2),
+  membingkai tier tengah seperti rule 434 membingkai atasnya. Tiga
+  tier kini beda jelas semua: GOLD 184 (atas), TIER_BLUE 434 (tengah
+  atas), TIER_BLUE 720 (tengah bawah).
+- Masthead "y": baseline "Thursday 3 December 2026" 70 ke 64. Ekor
+  "y"/"g"/"j"/"p"/"q" di 52px turun 12px dari baseline; strip di 88
+  (huruf 11px, atas di 80). Sebelumnya ekor sampai 82, nutupin strip
+  2px (terbukti di screenshot user). Sesudahnya ekor sampai 76,
+  strip tetap di 80, celah 5px (diukur dari piksel).
+- Panel 12 retak: segmen terakhir retak zigzag dipendekkan dari
+  hy+32 ke hy+26. Sebelumnya ujung retak sampai y+54, 2px di bawah
+  kotak ilustrasi (52), nempel kicker "OCEANIA - QUAKE". Sesudahnya
+  ujung di y+48, 9px di atas bawah ilustrasi, 14px di atas kicker.
+- Panel 6 perahu merah: DIHAPUS dari scene_mauritania. Perahu merah
+  (di x+0.72w) tumpang tindih dengan pill "224 FEARED" dan lambungnya
+  sampai y+53, 1px di bawah kotak ilustrasi. Tanpa perahu, pill
+  duduk bersih di laut biru (0 piksel merah di dekat pill).
+- DATE CHECK naik: Y_DATECHECK 902 ke 898. Baris ke-4 tadinya di 964
+  (= Y_FOOTER), descender "g" ("hearing", "Congo") masuk ke footer
+  navy. Sesudahnya baris ke-4 di 960, tinta terakhir di 961, celah
+  2px di atas footer. Isi DATE CHECK tidak diubah (tetap 4 baris).
+- ALSO ON: header 732 ke 734, baris tetap 749-893 (12px). Kolom
+  jadi 490px (dari 344px). Source/tag tetap rata kanan.
+- Headline naik 2px (hero y+160 ke y+158, panel y+82 ke y+80).
+  Celah headline baris 2 (descender) ke dek naik dari 1px ke 3px.
+  Kicker ke headline tetap 4-5px. Leading dek (13) dan posisi sumber
+  (y+140) TIDAK digeser, sesuai aturan keras.
+- m12 TIDAK diterapkan: "Nvidia's Huang faces Senate on chips"
+  di-wrap jadi 3 baris ("Nvidia's Huang" / "faces Senate on" /
+  "chips"), cuma 2 baris yang digambar sehingga "chips" hilang.
+  Headline tetap "Nvidia Huang faces Senate on chips" (2 baris).
+
+### Titik nempel yang diperbaiki (diukur dari piksel, bukan klaim)
+1. Masthead "y" nutupin strip: celah 5px (ekor 74, strip 80).
+2. Retak panel 12 nempel kicker: ujung retak 621, bawah ilustrasi
+   630, kicker 635 (celah 14px).
+3. Perahu merah panel 6 nempel pill "224 FEARED": perahu dihapus,
+   0 piksel merah di dekat pill.
+4. DATE CHECK baris 4 nempel footer navy: tinta terakhir 961,
+   footer 964 (celah 2px).
+5. Batas tengah-bawah tidak ada: rule TIER_BLUE 720-722, celah 2px
+   dari sumber panel (tinta 717) dan 2px ke header ALSO ON (725).
+6. Headline panel/hero descender ke dek: celah 1px ke 3px.
+
+### Verifikasi visual (dilihat sendiri)
+- Full-size 1024x1024: tiga tier beda jelas, masthead bersih,
+  ALSO ON lebar penuh, DATE CHECK lega, footer terbaca.
+- Crop 4x masthead: ekor "y" jelas di atas strip, tidak menyentuh.
+- Crop 3x panel 12: retak berhenti di dalam rumah, kicker bersih.
+- Crop 3x panel 6: pill "224 FEARED" bersih, tanpa merah.
+- Crop 2x bottom full-width: rule biru kelihatan, ALSO ON 25
+  headline lengkap (0 dipendekkan), DATE CHECK 4 baris lega.
+- Crop 3x datecheck: baris ke-4 jelas di atas footer navy.
+- Crop 3x panel 4, 5, 7, 8, 9, 10, 11, 13 + hero 1, 2, 3:
+  headline/dek/sumber bersih, tidak ada regresi. B1 tetap tertutup
+  (sumber/dek tidak overlap, leading 13 dan sumber y+140 utuh).
+- M3/M4/M5/m6 r2 tetap utuh: klausa konsekuensi, bendera + fasad
+  Kyiv, pin (tidak relevan, peta dihapus), dark fraction 20,54%
+  (di bawah 21%).
+
+### Uji deterministik
+- 2 run di venv tanpa PIL (python3 -P -s, MAKEFUN_OUTPUT_DIR ke dir
+  kosong): exit 0, byte-identical.
+- sha256 baru: f4bc10ee6394844bbfca6b3442fba96dd702e94eae95ec52129f4128661ba253
+- Ukuran: 190.865 byte (dari 197.730, peta dihapus), 1024x1024, PNG
+  valid, di bawah 1 MiB.
+- main.py tetap stdlib-only, 0 em/en dash di semua file.
+
+### Catatan yang masih terbuka (bukan blocker)
+- Baris sumber panel baris 1 menempel di atas ilustrasi panel baris
+  2 (tinta sumber sampai 577, ilustrasi mulai 578, celah 0px). Ini
+  bawaan fix B1 ronde 2 dan aturan keras melarang geser sumber
+  (y+140). Bukan overlap piksel, tapi rapat. Kalau user masih anggap
+  nempel, perbaikannya geser sumber ke y+138 (perlu parent longgarkan
+  aturan keras).
+- Badge/pill (nomor, THU/WED, stat) memang overlay di atas
+  ilustrasi sesuai desain (mis. THU menutup sebagian koin emas panel
+  7, gagang palu panel 9 masuk ke bawah pill THU). Bukan teks bodi,
+  dibiarkan.
+- Fasad retak hero 1 tetap hitam pekat (diterima r3). "UK Rassvet
+  sanctions Wed" di DATE CHECK tetap terbelah baris 3-4. Koin emas
+  panel 7 tetap sebagian tertutup THU.
